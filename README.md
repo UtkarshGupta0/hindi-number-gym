@@ -58,7 +58,7 @@ Every question ends with an instruction to answer in digits only.
 
 *Pending: run `notebooks/kaggle_baseline_and_grpo.ipynb` on a free Kaggle GPU and paste `results/*/summary.md` here.*
 
-The evaluation reports, for each model: accuracy by number size (up to 99 / 99,999 / 99 crore) × task (convert / 2 terms / 3-4 terms), the same problems in digits, the gap between the two, and 95% confidence intervals (50 problems per cell by default). Training uses a different seed from evaluation, so trained models are never scored on problems they saw.
+The evaluation reports, for each model: accuracy by number size (up to 99 / 99,999 / 99 crore) × task (convert / 2 terms / 3-4 terms), the same problems in digits, the gap between the two, and 95% confidence intervals (50 problems per cell by default). Training problems are generated from seeds that never overlap the evaluation seeds, so trained models are never scored on problems they saw.
 
 | Model | Convert (≤99) | Convert (≤99 crore) | 2 terms, words vs digits | 3-4 terms, words vs digits |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ The evaluation reports, for each model: accuracy by number size (up to 99 / 99,9
 
 ```bash
 pip install -e ".[test]"
-pytest                     # 59 tests, about a second
+pytest                     # 66 tests, a few seconds
 
 # Baseline evaluation (needs a GPU; see the Kaggle notebook for a one-click version)
 pip install -e ".[eval]"

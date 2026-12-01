@@ -2,7 +2,8 @@
 
 Trains a small instruct model with verifiable rewards: +1 when the number inside
 <answer></answer> is exactly right, plus a small bonus for using the answer format.
-Training prompts use a different seed from evaluation (eval defaults to 2026).
+Training prompts are generated from item seeds that never overlap evaluation's
+(eval defaults to seed 2026; see check_seed_separation).
 
 Example (Kaggle T4, roughly 1-2 hours for 200 steps with the defaults). Run on a
 single GPU: with two visible GPUs the trainer falls back to DataParallel, which
@@ -30,6 +31,24 @@ from reasoning_gym.utils import extract_answer  # noqa: E402
 
 import hindi_number_gym  # noqa: E402,F401  (registers the task)
 from hindi_number_gym import DATASET_NAME, parse_integer_answer  # noqa: E402
+
+EVAL_SEED = 2026  # eval/run_eval.py's default --seed
+# Reasoning Gym seeds item i with Random(seed + i), so train and eval only differ if
+# their *ranges* of item seeds are disjoint, not merely their base seeds. Reserve
+# enough eval item seeds for --n-per-cell up to 10,000.
+EVAL_ITEM_SEEDS = range(EVAL_SEED, EVAL_SEED + 10_000)
+DEFAULT_TRAIN_SEED = 100_000
+
+
+def check_seed_separation(seed: int, n_train: int) -> None:
+    train_seeds = range(seed, seed + n_train)
+    if train_seeds.start < EVAL_ITEM_SEEDS.stop and EVAL_ITEM_SEEDS.start < train_seeds.stop:
+        raise SystemExit(
+            f"Training items would use seeds {train_seeds.start}-{train_seeds.stop - 1}, overlapping the eval "
+            f"items' seeds {EVAL_ITEM_SEEDS.start}-{EVAL_ITEM_SEEDS.stop - 1}, so the model would train on eval "
+            f"problems. Use e.g. --seed {DEFAULT_TRAIN_SEED}."
+        )
+
 
 SYSTEM_PROMPT = (
     "You are a careful assistant. Work the problem out step by step, then give only the "
@@ -131,7 +150,9 @@ def main(argv=None) -> None:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--model", default="Qwen/Qwen2.5-0.5B-Instruct")
     p.add_argument("--out", default="runs/grpo")
-    p.add_argument("--seed", type=int, default=7, help="Training-data seed (must differ from the eval seed)")
+    p.add_argument(
+        "--seed", type=int, default=DEFAULT_TRAIN_SEED, help="Training-data seed (item seeds must not overlap eval's)"
+    )
     p.add_argument("--n-train", type=int, default=4000)
     p.add_argument("--max-value", type=int, default=99_999)
     p.add_argument("--min-terms", type=int, default=1)
@@ -146,8 +167,7 @@ def main(argv=None) -> None:
     p.add_argument("--format-weight", type=float, default=0.2)
     args = p.parse_args(argv)
 
-    if args.seed == 2026:
-        raise SystemExit("Training seed 2026 is the eval seed; pick another so train and eval problems differ.")
+    check_seed_separation(args.seed, args.n_train)
     if args.batch_size % args.num_generations:
         raise SystemExit("--batch-size must be a multiple of --num-generations")
 
