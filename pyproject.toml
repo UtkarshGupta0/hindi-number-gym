@@ -15,8 +15,8 @@ dependencies = ["reasoning-gym>=0.1.25"]
 
 [project.optional-dependencies]
 test = ["pytest>=7", "indic-numtowords"]
-eval = ["torch", "transformers>=4.45", "accelerate", "peft", "pandas"]
-train = ["torch", "transformers>=4.45", "accelerate", "peft", "datasets", "trl>=1.0", "pandas", "matplotlib"]
+eval = ["torch", "transformers>=4.56.2", "accelerate", "peft", "pandas"]
+train = ["torch", "transformers>=4.56.2", "accelerate", "peft", "datasets", "trl>=1.0", "pandas", "matplotlib"]
 
 [tool.setuptools.packages.find]
 include = ["hindi_number_gym*"]

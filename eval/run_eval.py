@@ -119,7 +119,7 @@ class HFGenerator:
         if self.tok.pad_token is None:
             self.tok.pad_token = self.tok.eos_token
         torch_dtype = {"float16": torch.float16, "bfloat16": torch.bfloat16, "float32": torch.float32}[dtype]
-        self.model = AutoModelForCausalLM.from_pretrained(model_name, torch_dtype=torch_dtype, device_map="auto")
+        self.model = AutoModelForCausalLM.from_pretrained(model_name, dtype=torch_dtype, device_map="auto")
         if adapter:
             from peft import PeftModel
 
@@ -316,7 +316,14 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--batch-size", type=int, default=16)
     p.add_argument("--dtype", choices=["float16", "bfloat16", "float32"], default="float16")
     p.add_argument("--out", default="results/baseline")
-    return p.parse_args(argv)
+    args = p.parse_args(argv)
+    # Check before loading any model: a missing adapter usually means training failed earlier.
+    if args.adapter and not os.path.isfile(os.path.join(args.adapter, "adapter_config.json")):
+        p.error(
+            f"no adapter_config.json in --adapter {args.adapter!r}; train/grpo_train.py writes it "
+            "only after training finishes, so check that the training run completed"
+        )
+    return args
 
 
 if __name__ == "__main__":
