@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+*.zip
+
+# Model weights and training checkpoints stay out of git (GitHub's 100 MB limit)
+runs/
+*.pt
+*.pth
+*.safetensors
+
+# Per-item model outputs are large; commit only results/*/summary.md, summary.csv and reward_curve.png
+results/**/*.items.jsonl

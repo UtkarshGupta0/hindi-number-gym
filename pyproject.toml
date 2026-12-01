@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hindi-number-gym"
+version = "0.1.0"
+description = "Reasoning Gym task: arithmetic on numbers written as Hindi words (Indian numbering system), with verifiable rewards"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Utkarsh Gupta" }]
+dependencies = ["reasoning-gym>=0.1.25"]
+
+[project.optional-dependencies]
+test = ["pytest>=7", "indic-numtowords"]
+eval = ["torch", "transformers>=4.45", "accelerate", "peft", "pandas"]
+train = ["torch", "transformers>=4.45", "accelerate", "peft", "datasets", "trl>=1.0", "pandas", "matplotlib"]
+
+[tool.setuptools.packages.find]
+include = ["hindi_number_gym*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
